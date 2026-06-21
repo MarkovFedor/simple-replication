@@ -9,6 +9,7 @@ RUN python3 -m venv /opt/patroni-venv && \
 
 COPY postgres0.yml /postgres0.yml
 COPY postgres1.yml /postgres1.yml
+COPY postgres2.yml /postgres2.yml
 
 ENV PATH="/opt/patroni-venv/bin:$PATH"
 USER postgres

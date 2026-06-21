@@ -34,6 +34,28 @@ services:
       POSTGRES_PASSWORD: postgres
       PGDATA: '/var/lib/postgresql/data/pgdata'
     command: patroni /postgres1.yml
+    depends_on:
+      - pg-master
+  
+  pg-slave-1:
+    build: .
+    image: localhost/postres:patroni # имя для кастомного образа из Dockerfile, можно задать любое
+    container_name: pg-slave-1 # Будущий адрес третьей ноды
+    restart: always
+    hostname: pg-slave-1
+    expose:
+      - 8008
+    ports:
+      - 5435:5432
+    volumes:
+      - pg-slave:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      PGDATA: '/var/lib/postgresql/data/pgdata'
+    command: patroni /postgres2.yml
+    depends_on:
+      - pg-master
 
   zoo:
     image: confluentinc/cp-zookeeper:7.7.1
@@ -54,9 +76,11 @@ services:
     depends_on: # Не забываем убедиться, что сначала все корректно поднялось
       - pg-master
       - pg-slave
+      - pg-slave-1
       - zoo
     volumes:
       - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
 volumes:
   pg-master:
   pg-slave:
+  pg-slave-1:
